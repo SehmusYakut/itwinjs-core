@@ -1085,6 +1085,7 @@ export class PolygonOps {
       return constructSingletonPoint(0);
 
     let minDist2 = Geometry.largeCoordinateResult;
+    const projection = Point3d.create();
     for (let iBase = 0; iBase < numPoints; ++iBase) {
       let iNext = iBase + 1;
       if (iNext === numPoints)
@@ -1123,7 +1124,9 @@ export class PolygonOps {
         projBeyondPrevEdge = false;
       } else if (projData.edgeParam <= 1.0 + paramTol) {  // testPoint projects inside edge, or to edge end
         projData.edgeParam = Geometry.clamp(projData.edgeParam, 0.0, 1.0);
-        const projDist2 = projData.vDotV - projData.edgeParam * projData.edgeParam * projData.uDotU;
+        // Measure directly to avoid subtracting nearly equal squared lengths near a long edge.
+        polygon.interpolateUncheckedIndexIndex(iBase, projData.edgeParam, iNext, projection);
+        const projDist2 = projection.distanceSquared(testPoint);
         if (projDist2 <= distTol2) {
           // testPoint is on edge; we are done
           const distToStart2 = projData.vDotV;
@@ -1149,7 +1152,7 @@ export class PolygonOps {
             return result;
           }
           // testPoint is on edge interior
-          polygon.interpolateIndexIndex(iBase, projData.edgeParam, iNext, result.point);
+          result.point.setFrom(projection);
           result.a = Math.sqrt(projDist2);
           result.v.setZero();
           result.code = PolygonLocation.OnPolygonEdgeInterior;
@@ -1159,7 +1162,7 @@ export class PolygonOps {
         }
         if (projDist2 < minDist2) {
           // update candidate
-          polygon.interpolateIndexIndex(iBase, projData.edgeParam, iNext, result.point);
+          result.point.setFrom(projection);
           result.a = Math.sqrt(projDist2);
           polygon.crossProductUncheckedIndexIndexXYAndZ(iBase, iNext, testPoint, result.v);
           result.code = projData.edgeParam < 1.0 ? PolygonLocation.OnPolygonEdgeInterior : PolygonLocation.OnPolygonVertex;;

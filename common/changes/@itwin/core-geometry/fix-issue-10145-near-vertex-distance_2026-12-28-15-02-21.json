@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "Avoid NaN distances when projecting a point near a polygon vertex.",
+      "type": "none",
+      "packageName": "@itwin/core-geometry"
+    }
+  ],
+  "packageName": "@itwin/core-geometry",
+  "email": "109364404+SehmusYakut@users.noreply.github.com"
+}

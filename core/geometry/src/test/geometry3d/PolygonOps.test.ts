@@ -38,6 +38,18 @@ function makeLoop(range: Range2d, close: boolean, ySign: number = 1): GrowableXY
 }
 
 describe("PolygonOps", () => {
+  it("closestPointOnBoundary near a vertex of a long edge", () => {
+    const polygon = [
+      Point3d.create(185413.82812623557, 75468.59171428176),
+      Point3d.create(185144.1942033434, 75189.62199669133),
+      Point3d.create(185413.82812519875, 75467.42429200937),
+    ];
+    const point = Point3d.create(185413.82812318232, 75467.42429332974);
+    const detail = PolygonOps.closestPointOnBoundary(polygon, point, 1e-6);
+    expect(detail.a).toBeCloseTo(2.01643e-6, 9);
+    expect(detail.code).toBe(PolygonLocation.OnPolygonEdgeInterior);
+  });
+
   it("SortOuterAndHoleLoopsXY.DeepNest", () => {
     const ck = new Checker();
     const a = 5.0;
